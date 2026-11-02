@@ -690,9 +690,9 @@ function reportHTML(a) {
     ${r.fit.map((f, i) => `<tr class="${ap.includes(i) ? "ap" : ""}"><td>${ap.includes(i) ? "▶ " : ""}${f.p.name}${i === best ? " ★" : ""}</td><td style="text-align:left;font-size:8pt">${f.p.desc}</td><td>${f.d}%</td><td>${f.b}%</td><td>${f.e}%</td><td><b>${f.total}%</b></td><td>${fitLevel(f.total)}</td></tr>`).join("")}</table>
     <div class="sm" style="margin-top:2px">▶ = ตำแหน่งที่สมัคร · ★ = ตำแหน่งที่ผลรวมสูงสุด · เกณฑ์: 80%+ เหมาะมาก · 70–79% เหมาะ · 60–69% พอใช้ · ต่ำกว่า 60% ไม่ค่อยเหมาะ · รวม = ค่าเฉลี่ยของ 3 แบบทดสอบ</div>`;
   h += `<div class="bx" style="margin-top:6px"><b>ความเข้ากันได้กับ ${esc(CONFIG.ceoLabel)} ตามศาสตร์ตัวเลขพีทาโกรัส (เลขเส้นทางชีวิต)</b>
-    <table class="ft" style="margin-top:2px"><tr><th></th><th>วันเกิด</th><th>การคำนวณ</th><th>เลขเส้นทางชีวิต</th><th>ลักษณะ</th></tr>
-    <tr><td>${esc(CONFIG.ceoLabel)}</td><td>${r.ceo.date}</td><td style="font-size:8pt">${r.ceo.steps.join(" → ")}</td><td><b>${r.ceo.n}</b></td><td style="text-align:left;font-size:8pt">${LP_INFO[r.ceo.n]}</td></tr>
-    <tr><td>ผู้สมัคร</td><td>${r.lp ? r.lp.date : "-"}</td><td style="font-size:8pt">${r.lp ? r.lp.steps.join(" → ") : "-"}</td><td><b>${r.lp ? r.lp.n : "-"}</b></td><td style="text-align:left;font-size:8pt">${r.lp ? LP_INFO[r.lp.n] || "" : ""}</td></tr></table>
+    <table class="ft" style="margin-top:2px"><tr><th></th><th>การคำนวณ</th><th>เลขเส้นทางชีวิต</th><th>ลักษณะ</th></tr>
+    <tr><td>${esc(CONFIG.ceoLabel)}</td><td style="font-size:8pt">${r.ceo.steps.join(" → ")}</td><td><b>${r.ceo.n}</b></td><td style="text-align:left;font-size:8pt">${LP_INFO[r.ceo.n]}</td></tr>
+    <tr><td>ผู้สมัคร</td><td style="font-size:8pt">${r.lp ? r.lp.steps.join(" → ") : "-"}</td><td><b>${r.lp ? r.lp.n : "-"}</b></td><td style="text-align:left;font-size:8pt">${r.lp ? LP_INFO[r.lp.n] || "" : ""}</td></tr></table>
     ${r.comp ? `<div class="tag">คะแนนความเข้ากัน: ${r.comp.score} / 100 — ${r.comp.level}</div><div class="sm">${r.comp.why}</div>` : `<div class="sm">ไม่มีข้อมูลวันเกิด</div>`}
     <div class="sm">เกณฑ์: 85+ เข้ากันมาก · 70–84 เข้ากันดี · 60–69 ต้องปรับเข้าหากัน · ต่ำกว่า 60 ต่างกันมาก</div></div>`;
   h += `<table style="width:100%;margin-top:14px;text-align:center;font-size:9pt"><tr><td>........................................<br>ผู้ประเมิน / ฝ่ายทรัพยากรบุคคล<br>........../........../..........</td><td>........................................<br>ผู้อนุมัติ<br>........../........../..........</td></tr></table>
