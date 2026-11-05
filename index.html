@@ -145,10 +145,13 @@
 /* บริษัทที่ใช้หน้านี้ (ใช้ไฟล์และ Google Sheet เดียวกัน)
    ลิงก์ปกติ = อินฟินิตี้ บลู · ลิงก์ที่มี ?c=goodday (หรือโฟลเดอร์ /goodday/) = กู๊ดเดย์ เอเวอร์ */
 const COMPANIES = {
-  infinity: { name: "บริษัท อินฟินิตี้ บลู จำกัด" },
-  goodday:  { name: "บริษัท กู๊ดเดย์ เอเวอร์ จำกัด" }
+  infinity: { name: "บริษัท อินฟินิตี้ บลู จำกัด",
+    office: "15 ซอยรามคำแหง 26/1 แขวงหัวหมาก เขตบางกะปิ กรุงเทพฯ 10240 โทร. 094-998-2288" },
+  goodday:  { name: "บริษัท กู๊ดเดย์ เอเวอร์ จำกัด",
+    office: "322/4 หมู่บ้านพาทิโอ พัฒนาการ 32 ซอยพัฒนาการ 32 แขวงสวนหลวง เขตสวนหลวง กรุงเทพฯ 10250 โทร. 063-635-6447" }
 };
-const OFFICE = "สำนักงานใหญ่ อาคารฤทธิ์รัตน ห้องเลขที่ 5502 ชั้นที่ 5 เลขที่ 5 ถ.รามคำแหง แขวงหัวหมาก เขตบางกะปิ กทม 10240";
+// ที่อยู่ของบริษัทที่ผู้สมัครเลือก (ใช้ในหัวใบสมัครที่พิมพ์)
+const officeOf = name => (Object.values(COMPANIES).find(c => c.name === name) || COMPANIES.infinity).office;
 const SITE = (() => { let c = ""; try { c = new URLSearchParams(location.search).get("c") || ""; } catch (e) {}
   return COMPANIES[c] ? c : "infinity"; })();
 const CONFIG = {
@@ -369,7 +372,7 @@ let h = `<div class="step" data-step="0">`;
 // 1) ตำแหน่งที่สมัคร
 h += sec("ตำแหน่งงานที่สมัคร",
   fld("pos1", "ตำแหน่งงานที่สมัคร (1)", {req:1, opts:[...posNames, OTHER]}) + fld("pos1Other", "ระบุตำแหน่ง (1) เอง") +
-  fld("pos2", "ตำแหน่งงานที่สมัคร (2)", {opts:[...posNames, OTHER]}) + fld("pos2Other", "ระบุตำแหน่ง (2) เอง") + fld("nick", "ชื่อเล่น") +
+  fld("pos2", "ตำแหน่งงานที่สมัคร (2)", {opts:[...posNames, OTHER]}) + fld("pos2Other", "ระบุตำแหน่ง (2) เอง") + fld("nick", "ชื่อเล่น (ภาษาไทย)") + fld("nickEn", "ชื่อเล่น (ภาษาอังกฤษ)") +
   fld("salaryExp", "เงินเดือนที่คาดหวัง (บาท)", {type:"number"}) +
   fld("intro", "แนะนำตัวท่านเอง เพื่อให้องค์กรรู้จักตัวท่านมากขึ้น", {rows:3, wide:1}));
 // 2) ประวัติส่วนตัว
@@ -638,7 +641,7 @@ function render() {
     const hr = HR.map(([k, l, o = {}]) => { const v = f[k] ?? "";
       const c = o.opts ? `<select data-hr="${k}">${["", ...o.opts].map(x => `<option${x === v ? " selected" : ""}>${x}</option>`).join("")}</select>` : `<input data-hr="${k}" type="${o.type || "text"}" value="${esc(v)}">`;
       return `<label>${l}${c}</label>`; }).join("");
-    return `<div class="item" data-id="${esc(a.id)}"><div class="head"><div><strong>${esc(a.nameTh)}</strong> ${a.nick ? `(${esc(a.nick)})` : ""} ${coFilter.value ? "" : `<span class="badge">${esc(companyOf(a).replace(/^บริษัท |จำกัด$/g, "").trim())}</span>`} ${a.hr?.status ? `<span class="badge">${esc(a.hr.status)}</span>` : ""}
+    return `<div class="item" data-id="${esc(a.id)}"><div class="head"><div><strong>${esc(a.nameTh)}</strong> ${a.nick || a.nickEn ? `(${esc([a.nick, a.nickEn].filter(Boolean).join(" / "))})` : ""} ${coFilter.value ? "" : `<span class="badge">${esc(companyOf(a).replace(/^บริษัท |จำกัด$/g, "").trim())}</span>`} ${a.hr?.status ? `<span class="badge">${esc(a.hr.status)}</span>` : ""}
       <small>${esc(a.pos1)}${fit1 ? ` · เหมาะสม ${fit1.total}%` : ""}${r.comp ? ` · เข้ากับ CEO ${r.comp.score}` : ""}</small><small>${esc(a.phone)} | ${esc(a.email)} | สมัครเมื่อ ${esc(fmtTime(a.createdAt).toLocaleString?.("th-TH") ?? a.createdAt)}</small></div>
       <div><button class="ghost sm" data-act="toggle">รายละเอียด</button><button class="ghost sm" data-act="printApp">พิมพ์ใบสมัคร</button><button class="ghost sm" data-act="printRep">พิมพ์ผลประเมิน</button><button class="ghost sm" data-act="printAll">พิมพ์ทั้งหมด</button><button class="del sm" data-act="del">ลบ</button></div></div>
       <div class="detail${a.id === openId ? " open" : ""}">${resultHTML(a)}<div class="sub"><b>ข้อมูลผู้สมัคร</b>${rows}${/^data:image\/png;base64,/.test(a.signImg || "") ? `<div class="kv"><small>ลายเซ็น</small><img src="${a.signImg}" alt="ลายเซ็น" style="max-width:240px;background:#fff;border-radius:6px"></div>` : ""}</div><div class="sub"><b>สำหรับเจ้าหน้าที่ (HR)</b><div class="grid">${hr}</div><button class="sm" data-act="hr">บันทึกส่วน HR</button></div></div></div>`;
@@ -676,7 +679,7 @@ function reportHTML(a) {
   const ennPct = r.raw.map(v => (v - 4) / 16 * 100);
   let h = `<div class="rp"><div class="rh"><div><h3>รายงานผลแบบทดสอบบุคลิกภาพและความเหมาะสมกับตำแหน่ง</h3>${esc(companyOf(a))} · เอกสารลับสำหรับฝ่ายบุคคล</div>
     <div style="text-align:right">วันที่สมัคร ${esc(fmtTime(a.createdAt).toLocaleDateString?.("th-TH") ?? a.createdAt)}</div></div>
-    <table class="ft" style="margin:0 0 6px"><tr><td style="width:50%"><b>ผู้สมัคร:</b> ${esc(a.nameTh)} ${a.nick ? `(${esc(a.nick)})` : ""}<br><b>อายุ:</b> ${esc(a.age) || "-"} ปี</td>
+    <table class="ft" style="margin:0 0 6px"><tr><td style="width:50%"><b>ผู้สมัคร:</b> ${esc(a.nameTh)} ${a.nick || a.nickEn ? `(${esc([a.nick, a.nickEn].filter(Boolean).join(" / "))})` : ""}<br><b>อายุ:</b> ${esc(a.age) || "-"} ปี</td>
     <td style="text-align:left"><b>ตำแหน่งที่สมัคร:</b> 1) ${esc(a.pos1) || "-"}${a.pos2 ? `<br>2) ${esc(a.pos2)}` : ""}<br><b>โทร:</b> ${esc(a.phone)}</td></tr></table>
     <div class="cols">
       <div class="bx"><b>DISC</b>${DISC_K.map((k, i) => bar(`${k} ${DISC_INFO[k][0].split(" ")[0]}`, r.disc[i] * 100)).join("")}
@@ -708,10 +711,10 @@ function appHTML(a) {
   const ps = t => `<div class="ps">${t}</div>`;
   const pr = s => `<div class="pr">${s}</div>`;
   const sigImg = /^data:image\/png;base64,/.test(a.signImg || "") ? `<img src="${a.signImg}" style="height:14mm">` : "";
-  let h = `<table class="pt"><tr><td style="width:78%"><b>${esc(companyOf(a))}</b> ${OFFICE}
+  let h = `<table class="pt"><tr><td style="width:78%"><b>${esc(companyOf(a))}</b> ${esc(officeOf(companyOf(a)))}
     <div class="pn">โปรดกรอกข้อมูลส่วนบุคคลลงในแบบฟอร์มนี้ เพื่อใช้ประกอบการพิจารณาการรับท่านเข้าทำงาน กรณีไม่ผ่านการพิจารณา ข้อมูลในใบสมัครจะถูกเก็บรักษาไว้อีก 1 เดือน เพื่อพิจารณาตำแหน่งงานอื่น กรณีผ่านการพิจารณา ข้อมูลจะถูกเก็บรักษาตลอดระยะเวลาการเป็นพนักงาน/ลูกจ้าง และเก็บต่อเนื่องอีก 10 ปี ตามพระราชบัญญัติคุ้มครองแรงงาน พ.ศ. 2541</div></td>
     <td class="ph">ติดรูปถ่าย</td></tr></table>`;
-  h += `<table class="pt"><tr><td>ตำแหน่งงานที่สมัคร : 1 ${v("pos1")}<br>Position applied for : 2 ${v("pos2")}<br>เงินเดือนที่คาดหวัง ${v("salaryExp")} บาท</td><td style="width:30%">ชื่อเล่น (Nickname) : ${v("nick")}</td></tr>
+  h += `<table class="pt"><tr><td>ตำแหน่งงานที่สมัคร : 1 ${v("pos1")}<br>Position applied for : 2 ${v("pos2")}<br>เงินเดือนที่คาดหวัง ${v("salaryExp")} บาท</td><td style="width:30%">ชื่อเล่น (Nickname)<br>ภาษาไทย : ${v("nick")}<br>English : ${v("nickEn")}</td></tr>
     <tr><td colspan="2">กรุณาแนะนำตัวท่านเอง เพื่อให้องค์กรรู้จักตัวท่านมากขึ้น<div class="box">${g("intro")}</div></td></tr></table>`;
   h += ps("ประวัติส่วนตัว (Personal Data)") + `<table class="pt"><tr><td>` +
     pr(`ชื่อ - นามสกุล (ภาษาไทย) ${v("nameTh")}`) + pr(`ชื่อ - นามสกุล (ภาษาอังกฤษ) ${v("nameEn")}`) +
