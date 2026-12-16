@@ -7,10 +7,22 @@
   /* Google Tag Manager — ใส่รหัสคอนเทนเนอร์ตรงนี้ เช่น "GTM-ABC1234" (เว้นว่าง = ปิด)
      ใช้รหัสเดียวกันทั้ง 2 บริษัท แยกบริษัทใน GTM/GA4 ด้วยตัวแปร dataLayer "site_company" */
   var GTM_ID = "";
+  /* Google Analytics 4 — รหัสการวัด (Measurement ID) ของสตรีม "ใบสมัครงาน" (เว้นว่าง = ปิด) */
+  var GA_ID = "G-MTFZ3971VK";
   window.dataLayer = window.dataLayer || [];
-  dataLayer.push({ site_company: /[?&]c=goodday(&|$)/.test(location.search) ? "goodday" : "infinity",
-    page_type: (location.hash === "#hr" || /[?&]hr=/.test(location.search)) ? "hr" : "apply" });
-  if (/^GTM-[A-Z0-9]+$/.test(GTM_ID)) (function (w, d, s, l, i) { w[l] = w[l] || []; w[l].push({ "gtm.start": new Date().getTime(), event: "gtm.js" });
+  window.GTM_ON = /^GTM-[A-Z0-9]+$/.test(GTM_ID);
+  window.GA_ON = /^G-[A-Z0-9]+$/.test(GA_ID);
+  window.SITE_INFO = { site_company: /[?&]c=goodday(&|$)/.test(location.search) ? "goodday" : "infinity",
+    page_type: (location.hash === "#hr" || /[?&]hr=/.test(location.search)) ? "hr" : "apply" };
+  function gtag() { dataLayer.push(arguments); }
+  if (GA_ON) {
+    var ga = document.createElement("script"); ga.async = true; ga.src = "https://www.googletagmanager.com/gtag/js?id=" + GA_ID;
+    document.head.appendChild(ga);
+    gtag("js", new Date());
+    gtag("config", GA_ID, SITE_INFO);
+  }
+  if (GTM_ON) dataLayer.push(SITE_INFO);
+  if (GTM_ON) (function (w, d, s, l, i) { w[l] = w[l] || []; w[l].push({ "gtm.start": new Date().getTime(), event: "gtm.js" });
     var f = d.getElementsByTagName(s)[0], j = d.createElement(s); j.async = true; j.src = "https://www.googletagmanager.com/gtm.js?id=" + i; f.parentNode.insertBefore(j, f);
   })(window, document, "script", "dataLayer", GTM_ID);
 </script>
@@ -178,7 +190,8 @@ const CONFIG = {
 const GAS = typeof google !== "undefined" && google.script && google.script.run;
 const MODE = GAS ? "gas" : CONFIG.apiUrl ? "url" : "local";
 // ส่งเหตุการณ์ให้ Google Tag Manager (ไม่ส่งข้อมูลส่วนตัวของผู้สมัคร)
-const track = (event, data = {}) => { try { window.dataLayer.push({ event, site_company: SITE, ...data }); } catch (e) {} };
+const track = (event, data = {}) => { const d = { site_company: SITE, ...data };
+  try { if (window.GA_ON) gtag("event", event, d); if (window.GTM_ON) window.dataLayer.push({ event, ...d }); } catch (e) {} };
 
 /* ตำแหน่งงาน + โปรไฟล์ที่เหมาะสม
    disc  = สัดส่วนที่เหมาะ [D, I, S, C] (รวม = 1)

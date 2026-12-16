@@ -78,16 +78,20 @@ GitHub → repo นี้ → **Settings → Pages** → Source: **Deploy from a
 ### ถ้ายังไม่เชื่อม Google Sheets
 หน้าเว็บจะเก็บข้อมูลไว้ในเบราว์เซอร์ของเครื่องที่กรอกเท่านั้น เหมาะกับการให้ผู้สมัครกรอกบนแท็บเล็ตของบริษัทแล้ว HR เปิด `#hr` บนเครื่องเดียวกัน
 
-## สถิติคนเข้าเว็บ (Google Tag Manager)
-1. เปิด `index.html` บรรทัด `var GTM_ID = "";` ใกล้บนสุด แล้วใส่รหัสคอนเทนเนอร์ เช่น `var GTM_ID = "GTM-ABC1234";` (ใช้รหัสเดียวทั้ง 2 บริษัท)
-2. ใน GTM ตั้งแท็ก **Google Tag (GA4)** ให้ทำงานที่ **Initialization – All Pages** แล้วกด Submit / Publish
-3. เหตุการณ์ที่หน้าเว็บส่งเข้า `dataLayer` (ไม่มีข้อมูลส่วนตัวของผู้สมัคร):
+## สถิติคนเข้าเว็บ (Google Analytics 4)
+ติดตั้ง GA4 แล้ว: สตรีม "ใบสมัครงาน" รหัส `G-MTFZ3971VK` (ตัวแปร `GA_ID` ใกล้บนสุดของ `index.html`) ใช้รหัสเดียวทั้ง 2 บริษัท
+ดูสถิติที่ https://analytics.google.com → **รายงาน → เรียลไทม์** (เห็นทันที) หรือรายงานอื่นๆ (ข้อมูลขึ้นภายใน 24–48 ชม.)
 
-| event | เมื่อไหร่ | ข้อมูลที่ส่ง |
+เหตุการณ์ที่ส่งเข้า GA4 (ไม่มีข้อมูลส่วนตัวของผู้สมัคร):
+
+| เหตุการณ์ | เมื่อไหร่ | พารามิเตอร์ |
 |---|---|---|
-| (ตอนเปิดหน้า) | ทุกครั้งที่เปิดเว็บ | `site_company` = `infinity` / `goodday`, `page_type` = `apply` / `hr` |
+| `page_view` | เปิดเว็บ | `site_company` = `infinity` / `goodday`, `page_type` = `apply` / `hr` |
 | `application_step` | เปิดแต่ละส่วน (ใบสมัคร / DISC / BOSI / Enneagram) | `step_number`, `step_name` |
 | `application_submit` | ส่งใบสมัครสำเร็จ | `position_1`, `position_2` |
 | `hr_open` | เปิดหน้า HR | – |
 
-ใช้ตัวแปร Data Layer `site_company` เพื่อแยกสถิติของแต่ละบริษัท และสร้าง Trigger แบบ Custom Event ชื่อ `application_submit` เพื่อนับจำนวนใบสมัครที่ส่งสำเร็จ
+**แยกสถิติตามบริษัท:** GA4 → ผู้ดูแลระบบ (Admin) → คำจำกัดความที่กำหนดเอง (Custom definitions) → สร้างมิติข้อมูลที่กำหนดเอง ขอบเขต "เหตุการณ์" ชื่อพารามิเตอร์ `site_company` (ทำแบบเดียวกันได้กับ `page_type`, `step_name`, `position_1`)
+**นับใบสมัครเป็น Conversion:** GA4 → ผู้ดูแลระบบ → เหตุการณ์ → ทำเครื่องหมาย `application_submit` เป็น "เหตุการณ์สำคัญ (Key event)"
+
+**ถ้าต้องการใช้ Google Tag Manager ภายหลัง:** ใส่รหัสที่ตัวแปร `GTM_ID` (เช่น `GTM-ABC1234`) หน้าเว็บจะส่งเหตุการณ์ชุดเดียวกันเข้า `dataLayer` ด้วย ถ้าตั้งแท็ก GA4 ใน GTM ให้ลบรหัสที่ `GA_ID` ออก จะได้ไม่นับซ้ำ
