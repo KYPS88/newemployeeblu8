@@ -77,3 +77,17 @@ GitHub → repo นี้ → **Settings → Pages** → Source: **Deploy from a
 
 ### ถ้ายังไม่เชื่อม Google Sheets
 หน้าเว็บจะเก็บข้อมูลไว้ในเบราว์เซอร์ของเครื่องที่กรอกเท่านั้น เหมาะกับการให้ผู้สมัครกรอกบนแท็บเล็ตของบริษัทแล้ว HR เปิด `#hr` บนเครื่องเดียวกัน
+
+## สถิติคนเข้าเว็บ (Google Tag Manager)
+1. เปิด `index.html` บรรทัด `var GTM_ID = "";` ใกล้บนสุด แล้วใส่รหัสคอนเทนเนอร์ เช่น `var GTM_ID = "GTM-ABC1234";` (ใช้รหัสเดียวทั้ง 2 บริษัท)
+2. ใน GTM ตั้งแท็ก **Google Tag (GA4)** ให้ทำงานที่ **Initialization – All Pages** แล้วกด Submit / Publish
+3. เหตุการณ์ที่หน้าเว็บส่งเข้า `dataLayer` (ไม่มีข้อมูลส่วนตัวของผู้สมัคร):
+
+| event | เมื่อไหร่ | ข้อมูลที่ส่ง |
+|---|---|---|
+| (ตอนเปิดหน้า) | ทุกครั้งที่เปิดเว็บ | `site_company` = `infinity` / `goodday`, `page_type` = `apply` / `hr` |
+| `application_step` | เปิดแต่ละส่วน (ใบสมัคร / DISC / BOSI / Enneagram) | `step_number`, `step_name` |
+| `application_submit` | ส่งใบสมัครสำเร็จ | `position_1`, `position_2` |
+| `hr_open` | เปิดหน้า HR | – |
+
+ใช้ตัวแปร Data Layer `site_company` เพื่อแยกสถิติของแต่ละบริษัท และสร้าง Trigger แบบ Custom Event ชื่อ `application_submit` เพื่อนับจำนวนใบสมัครที่ส่งสำเร็จ

@@ -3,6 +3,17 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<script>
+  /* Google Tag Manager — ใส่รหัสคอนเทนเนอร์ตรงนี้ เช่น "GTM-ABC1234" (เว้นว่าง = ปิด)
+     ใช้รหัสเดียวกันทั้ง 2 บริษัท แยกบริษัทใน GTM/GA4 ด้วยตัวแปร dataLayer "site_company" */
+  var GTM_ID = "";
+  window.dataLayer = window.dataLayer || [];
+  dataLayer.push({ site_company: /[?&]c=goodday(&|$)/.test(location.search) ? "goodday" : "infinity",
+    page_type: (location.hash === "#hr" || /[?&]hr=/.test(location.search)) ? "hr" : "apply" });
+  if (/^GTM-[A-Z0-9]+$/.test(GTM_ID)) (function (w, d, s, l, i) { w[l] = w[l] || []; w[l].push({ "gtm.start": new Date().getTime(), event: "gtm.js" });
+    var f = d.getElementsByTagName(s)[0], j = d.createElement(s); j.async = true; j.src = "https://www.googletagmanager.com/gtm.js?id=" + i; f.parentNode.insertBefore(j, f);
+  })(window, document, "script", "dataLayer", GTM_ID);
+</script>
 <title>ใบสมัครงาน</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;600;700&display=swap" rel="stylesheet">
@@ -166,6 +177,8 @@ const CONFIG = {
    local = เก็บในเบราว์เซอร์เครื่องนี้เท่านั้น (เช่น แท็บเล็ตที่บริษัท) */
 const GAS = typeof google !== "undefined" && google.script && google.script.run;
 const MODE = GAS ? "gas" : CONFIG.apiUrl ? "url" : "local";
+// ส่งเหตุการณ์ให้ Google Tag Manager (ไม่ส่งข้อมูลส่วนตัวของผู้สมัคร)
+const track = (event, data = {}) => { try { window.dataLayer.push({ event, site_company: SITE, ...data }); } catch (e) {} };
 
 /* ตำแหน่งงาน + โปรไฟล์ที่เหมาะสม
    disc  = สัดส่วนที่เหมาะ [D, I, S, C] (รวม = 1)
@@ -520,8 +533,10 @@ document.getElementById("sigClear").onclick = sigClear;
 /* ---------- ขั้นตอน ---------- */
 let cur = 0;
 const steps = [...form.querySelectorAll(".step")];
+let lastTracked = -1;
 function show(i) {
   cur = i;
+  if (i !== lastTracked && !form.hidden) { lastTracked = i; track("application_step", { step_number: i + 1, step_name: STEP_NAMES[i] }); }
   steps.forEach((s, j) => s.classList.toggle("on", j === i));
   updateCounts(); saveDraft();
   document.getElementById("top").scrollIntoView({ behavior: "smooth" });
@@ -596,6 +611,7 @@ form.addEventListener("click", async e => {
   try { localStorage.removeItem(DRAFT); } catch (e) {}
   form.reset(); sigClear(); form.hidden = true; document.getElementById("steps").hidden = true;
   document.getElementById("doneBox").hidden = false; if (MODE === "local") refresh();
+  track("application_submit", { position_1: rec.pos1 || "", position_2: rec.pos2 || "" });
   document.getElementById("doneBox").scrollIntoView({ behavior: "smooth" });
 });
 document.getElementById("newBtn").onclick = () => { form.hidden = false; document.getElementById("steps").hidden = false; document.getElementById("doneBox").hidden = true; show(0); };
@@ -775,7 +791,7 @@ document.getElementById("hrKey").addEventListener("keydown", e => { if (e.key ==
 document.getElementById("modeNote").textContent = MODE === "local"
   ? "⚠️ โหมดเก็บในเครื่อง: เห็นเฉพาะใบสมัครที่กรอกบนอุปกรณ์เครื่องนี้ (ยังไม่ได้เชื่อม Google Sheets)"
   : "ข้อมูลเก็บใน Google Sheets ของบริษัท";
-function route() { const hr = location.hash === "#hr" || document.body.dataset.hr === "1"; document.getElementById("hrPanel").hidden = !hr; if (hr) { refresh(); document.getElementById("hrPanel").scrollIntoView(); } }
+function route() { const hr = location.hash === "#hr" || document.body.dataset.hr === "1"; if (hr) track("hr_open"); document.getElementById("hrPanel").hidden = !hr; if (hr) { refresh(); document.getElementById("hrPanel").scrollIntoView(); } }
 document.getElementById("hrLink").addEventListener("click", e => { e.preventDefault(); document.body.dataset.hr = "1"; route(); });
 window.addEventListener("hashchange", route);
 show(loadDraft()); syncPos(); updateCounts(); route();
